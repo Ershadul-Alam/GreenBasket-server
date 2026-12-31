@@ -1,7 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import { env } from './config/env.js';
-import { getDb } from './config/db.js';
+import { connectDatabase, getDb } from './config/db.js';
 import { apiRateLimit } from './middleware/rateLimit.js';
 import { errorHandler, notFoundHandler, sendSuccess } from './middleware/errorHandler.js';
 
@@ -43,10 +43,12 @@ app.use(apiRateLimit);
 const healthHandler = async (_req, res) => {
   let dbStatus = 'disconnected';
   try {
+    await connectDatabase();
     const db = getDb();
     await db.command({ ping: 1 });
     dbStatus = 'connected';
-  } catch {
+  } catch (err) {
+    console.error('[health] Database ping failed:', err?.message || err);
     dbStatus = 'error';
   }
 
@@ -64,6 +66,16 @@ const healthHandler = async (_req, res) => {
 app.get('/', healthHandler);
 app.get('/health', healthHandler);
 app.get('/api/health', healthHandler);
+
+// Ensure MongoDB is connected before handling API routes (serverless-safe)
+app.use(async (req, _res, next) => {
+  if (req.method === 'OPTIONS') return next();
+  if (req.path === '/' || req.path === '/health' || req.path === '/api/health') {
+    return next();
+  }
+  await connectDatabase();
+  next();
+});
 
 // Modular API routes (No Stripe webhook route by design)
 app.use('/api/auth', authRoutes);

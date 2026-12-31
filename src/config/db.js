@@ -5,34 +5,66 @@ import { env } from './env.js';
 let client;
 let db;
 let collections = {};
+let connectionPromise = null;
 
-export async function connectDatabase() {
+export async function connectDatabase({ runIndexes = !process.env.VERCEL } = {}) {
   if (db) return { client, db, collections };
+  if (connectionPromise) return connectionPromise;
 
   if (!env.mongoUri) {
-    throw new Error('MONGODB_URI environment variable is required to connect to MongoDB.');
+    const err = new Error('MONGODB_URI environment variable is required to connect to MongoDB.');
+    err.statusCode = 503;
+    err.code = 'DB_CONFIG_MISSING';
+    console.error('[db] Connection failed:', err.message);
+    throw err;
   }
 
-  client = new MongoClient(env.mongoUri);
-  await client.connect();
-  db = client.db(env.mongoDbName || 'greenbasket');
+  connectionPromise = (async () => {
+    const nextClient = new MongoClient(env.mongoUri, {
+      maxPoolSize: Number(process.env.MONGODB_MAX_POOL_SIZE) || 10,
+      serverSelectionTimeoutMS: 5000,
+      socketTimeoutMS: 45000,
+    });
 
-  collections = {
-    users: db.collection('user'),
-    sessions: db.collection('session'),
-    accounts: db.collection('account'),
-    verifications: db.collection('verification'),
-    stores: db.collection('stores'),
-    categories: db.collection('categories'),
-    products: db.collection('products'),
-    carts: db.collection('carts'),
-    orders: db.collection('orders'),
-    payments: db.collection('payments'),
-  };
+    try {
+      await nextClient.connect();
+      const nextDb = nextClient.db(env.mongoDbName || 'greenbasket');
 
-  await ensureIndexes(collections);
-  console.log(`[db] Connected to MongoDB database: "${db.databaseName}"`);
-  return { client, db, collections };
+      const nextCollections = {
+        users: nextDb.collection('user'),
+        sessions: nextDb.collection('session'),
+        accounts: nextDb.collection('account'),
+        verifications: nextDb.collection('verification'),
+        stores: nextDb.collection('stores'),
+        categories: nextDb.collection('categories'),
+        products: nextDb.collection('products'),
+        carts: nextDb.collection('carts'),
+        orders: nextDb.collection('orders'),
+        payments: nextDb.collection('payments'),
+      };
+
+      if (runIndexes) {
+        await ensureIndexes(nextCollections);
+      }
+
+      client = nextClient;
+      db = nextDb;
+      collections = nextCollections;
+      console.log(`[db] Connected to MongoDB database: "${db.databaseName}"`);
+      return { client, db, collections };
+    } catch (err) {
+      await nextClient.close().catch(() => {});
+      client = undefined;
+      db = undefined;
+      collections = {};
+      connectionPromise = null;
+      console.error(`[db] MongoDB connection failed (${err.name || 'Error'}): ${err.message}`);
+      err.statusCode = err.statusCode || 503;
+      throw err;
+    }
+  })();
+
+  return connectionPromise;
 }
 
 async function ensureIndexes(c) {
@@ -89,4 +121,5 @@ export async function closeDatabase() {
     db = undefined;
     collections = {};
   }
+  connectionPromise = null;
 }
