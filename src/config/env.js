@@ -17,8 +17,8 @@ export const env = {
   mongoUri: process.env.MONGODB_URI,
   mongoDbName: process.env.MONGODB_DB_NAME || 'greenbasket',
   stripeSecretKey: process.env.STRIPE_SECRET_KEY || '',
-  geminiApiKey: process.env.GEMINI_API_KEY || '',
-  geminiModel: process.env.GEMINI_MODEL || 'gemini-2.0-flash',
+  geminiApiKey: process.env.GEMINI_API_KEY || process.env.Gemini_API_Key || '',
+  geminiModel: process.env.GEMINI_MODEL || 'gemini-3.8-flash',
   deliveryCharge: Number.isFinite(Number(process.env.DELIVERY_CHARGE))
     ? Number(process.env.DELIVERY_CHARGE)
     : 5,
