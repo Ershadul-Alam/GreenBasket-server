@@ -15,7 +15,7 @@ export const env = {
   baseUri: (process.env.BASE_URI || 'http://localhost:3000').split(',')[0].trim().replace(/\/+$/, ''),
   allowedOrigins: parseOrigins(process.env.CORS_ORIGINS || process.env.BASE_URI),
   mongoUri: process.env.MONGODB_URI,
-  mongoDbName: process.env.MONGODB_DB_NAME || undefined,
+  mongoDbName: process.env.MONGODB_DB_NAME || 'greenbasket',
   stripeSecretKey: process.env.STRIPE_SECRET_KEY || '',
   geminiApiKey: process.env.GEMINI_API_KEY || '',
   geminiModel: process.env.GEMINI_MODEL || 'gemini-2.0-flash',

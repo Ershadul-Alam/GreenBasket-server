@@ -1,19 +1,18 @@
-# SaloonBook Server
+# GreenBasket Server
 
-SaloonBook Server is a REST API for a salon appointment and payment platform. It manages salon services, customer appointments, admin workflows, payments, and Stripe transactions using MongoDB for persistent data storage.
+GreenBasket Server is a REST API for a smart grocery marketplace and delivery platform. It manages products, stores, carts, orders, payments, and customer workflows using MongoDB for persistent data storage.
 
 ## Important Features
 
-- User and admin authorization using stored session tokens
-- Salon service creation, listing, updating, and deletion
-- Appointment booking, cancellation, approval, and scheduling
-- Customer appointment and payment dashboards
-- Admin overview with service, user, and appointment statistics
-- Pending and upcoming appointment management
-- Secure Stripe Checkout for appointment payments
-- Stripe webhook handling for paid appointment transactions
+- User, manager, and admin authorization using stored session tokens
+- Store and product creation, listing, updating, and deletion
+- Category and inventory management
+- Shopping carts and order processing
+- Customer order and payment dashboards
+- Secure Stripe Checkout for marketplace payments
+- Stripe webhook handling for paid transactions
 - Checkout rate limiting and CORS protection
-- Admin transaction and payment reporting
+- Admin and manager reporting
 
 ## Technology Stack
 
@@ -36,7 +35,7 @@ Install the following tools:
 - npm
 - A MongoDB database
 - A Stripe account
-- A SaloonBook frontend running at the URL used for `BASE_URI`
+- A GreenBasket frontend running at the URL used for `BASE_URI`
 
 ### Steps
 
@@ -44,7 +43,7 @@ Install the following tools:
 
    ```bash
    git clone <repository-url>
-   cd saloonbook_server
+   cd GreenBasket_server
    ```
 
 2. Install dependencies:
@@ -58,6 +57,7 @@ Install the following tools:
    ```env
    BASE_URI=http://localhost:3000
    MONGODB_URI=your_mongodb_connection_string
+   MONGODB_DB_NAME=greenbasket
    STRIPE_SECRET_KEY=your_stripe_secret_key
    STRIPE_PUBLISHABLE_KEY=your_stripe_publishable_key
    STRIPE_WEBHOOK_SECRET=your_stripe_webhook_secret
@@ -65,8 +65,8 @@ Install the following tools:
 
 4. Use the MongoDB database and collection names expected by the server:
 
-   - Database: `saloonbook`
-   - Collections: `services`, `user`, `appointments`, and `session`
+   - Database: `greenbasket`
+   - Collections: `stores`, `categories`, `products`, `carts`, `orders`, `payments`, `user`, and `session`
 
    The `session` collection must contain a session document with `token` and `userId` fields. Users must contain a `role` field so `admin` permissions can be verified.
 

@@ -15,7 +15,7 @@ export async function connectDatabase() {
 
   client = new MongoClient(env.mongoUri);
   await client.connect();
-  db = env.mongoDbName ? client.db(env.mongoDbName) : client.db();
+  db = client.db(env.mongoDbName || 'greenbasket');
 
   collections = {
     users: db.collection('user'),
