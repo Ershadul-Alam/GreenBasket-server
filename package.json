@@ -1,12 +1,23 @@
 {
-  "name": "saloonbook_server",
+  "name": "greenbasket-server",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "GreenBasket – Smart Grocery Marketplace & Delivery System Express.js API",
+  "main": "src/server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "seed": "node src/scripts/seed.js",
+    "check": "node --check src/server.js && node --check src/app.js"
   },
-  "keywords": [],
+  "keywords": [
+    "greenbasket",
+    "grocery",
+    "marketplace",
+    "express",
+    "mongodb",
+    "stripe",
+    "gemini"
+  ],
   "author": "",
   "license": "ISC",
   "type": "module",
